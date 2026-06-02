@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DTW Anime Dub - أنمي مدبلج</title>
+  <meta name="description" content="DTW Anime Dub - مكتبة أنمي مدبلج بالعربية، شاهد أفضل الأنميات المدبلجة" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #1a1a2e;
+      --bg-card-hover: #242444;
+      --accent-primary: #e040fb;
+      --accent-secondary: #7c4dff;
+      --accent-tertiary: #00e5ff;
+      --text-primary: #f0f0f5;
+      --text-secondary: #a0a0b8;
+      --text-muted: #6a6a80;
+      --border-color: rgba(255, 255, 255, 0.06);
+      --glow-primary: rgba(224, 64, 251, 0.3);
+      --glow-secondary: rgba(124, 77, 255, 0.3);
+      --gradient-hero: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0f0f1a 100%);
+      --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+      --card-shadow-hover: 0 8px 40px rgba(224, 64, 251, 0.15), 0 4px 20px rgba(0, 0, 0, 0.5);
+      --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cairo', 'Outfit', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== Animated Background ===== */
+    .bg-effects {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.15;
+      animation: floatOrb 20s ease-in-out infinite;
+    }
+
+    .bg-orb:nth-child(1) {
+      width: 500px;
+      height: 500px;
+      background: var(--accent-primary);
+      top: -100px;
+      right: -100px;
+      animation-delay: 0s;
+    }
+
+    .bg-orb:nth-child(2) {
+      width: 400px;
+      height: 400px;
+      background: var(--accent-secondary);
+      bottom: -50px;
+      left: -100px;
+      animation-delay: -7s;
+    }
+
+    .bg-orb:nth-child(3) {
+      width: 300px;
+      height: 300px;
+      background: var(--accent-tertiary);
+      top: 40%;
+      left: 50%;
+      animation-delay: -14s;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(40px, -60px) scale(1.1); }
+      50% { transform: translate(-30px, 40px) scale(0.95); }
+      75% { transform: translate(50px, 30px) scale(1.05); }
+    }
+
+    /* ===== Header ===== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 10, 15, 0.8);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 24px;
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: white;
+      box-shadow: 0 4px 16px var(--glow-primary);
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .logo-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent-tertiary);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ===== Hero Section ===== */
+    .hero {
+      position: relative;
+      z-index: 1;
+      padding: 48px 24px 32px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 42px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fff 0%, var(--accent-primary) 50%, var(--accent-tertiary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      letter-spacing: -1px;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 16px;
+      max-width: 500px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    /* ===== Search Section ===== */
+    .search-section {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      margin: 0 auto 20px;
+      padding: 0 24px;
+    }
+
+    .search-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 20px;
+      width: 22px;
+      height: 22px;
+      color: var(--text-muted);
+      transition: color 0.3s var(--transition-smooth);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 16px 52px 16px 20px;
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      background: rgba(26, 26, 46, 0.6);
+      backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-family: 'Cairo', sans-serif;
+      transition: all 0.4s var(--transition-smooth);
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-primary);
+      background: rgba(26, 26, 46, 0.9);
+      box-shadow: 0 0 0 4px rgba(224, 64, 251, 0.1), 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .search-input:focus ~ .search-icon {
+      color: var(--accent-primary);
+    }
+
+    .search-count {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: opacity 0.3s;
+    }
+
+    .search-count span {
+      color: var(--accent-tertiary);
+      font-weight: 700;
+    }
+
+    /* ===== Category Filters ===== */
+    .filters {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto 32px;
+      padding: 0 24px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-btn {
+      padding: 8px 20px;
+      border: 1px solid var(--border-color);
+      border-radius: 100px;
+      background: rgba(26, 26, 46, 0.4);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: all 0.3s var(--transition-smooth);
+      backdrop-filter: blur(5px);
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      background: rgba(224, 64, 251, 0.08);
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border-color: transparent;
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 4px 16px var(--glow-primary);
+    }
+
+    /* ===== Anime Grid ===== */
+    .main-content {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+    }
+
+    .anime-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 20px;
+      list-style: none;
+    }
+
+    .anime-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      transition: all 0.4s var(--transition-smooth);
+      text-decoration: none;
+      color: inherit;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: cardReveal 0.6s var(--transition-smooth) forwards;
+    }
+
+    .anime-card:nth-child(1)  { animation-delay: 0.02s; }
+    .anime-card:nth-child(2)  { animation-delay: 0.04s; }
+    .anime-card:nth-child(3)  { animation-delay: 0.06s; }
+    .anime-card:nth-child(4)  { animation-delay: 0.08s; }
+    .anime-card:nth-child(5)  { animation-delay: 0.10s; }
+    .anime-card:nth-child(6)  { animation-delay: 0.12s; }
+    .anime-card:nth-child(7)  { animation-delay: 0.14s; }
+    .anime-card:nth-child(8)  { animation-delay: 0.16s; }
+    .anime-card:nth-child(9)  { animation-delay: 0.18s; }
+    .anime-card:nth-child(10) { animation-delay: 0.20s; }
+    .anime-card:nth-child(n+11) { animation-delay: 0.22s; }
+
+    @keyframes cardReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .anime-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: var(--card-shadow-hover);
+      border-color: rgba(224, 64, 251, 0.3);
+    }
+
+    .anime-card:hover .card-image img {
+      transform: scale(1.1);
+    }
+
+    .anime-card:hover .card-overlay {
+      opacity: 1;
+    }
+
+    .card-image {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2/3;
+      overflow: hidden;
+      background: var(--bg-secondary);
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s var(--transition-smooth);
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(10, 10, 15, 0.95) 100%);
+      opacity: 0;
+      transition: opacity 0.4s var(--transition-smooth);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 16px;
+    }
+
+    .play-indicator {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px var(--glow-primary);
+      transform: translateY(10px);
+      transition: transform 0.4s var(--transition-smooth);
+    }
+
+    .anime-card:hover .play-indicator {
+      transform: translateY(0);
+    }
+
+    .play-indicator svg {
+      width: 20px;
+      height: 20px;
+      fill: white;
+      margin-right: -2px;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      backdrop-filter: blur(10px);
+      z-index: 2;
+    }
+
+    .badge-tv {
+      font-family: 'Cairo', sans-serif;
+      background: rgba(124, 77, 255, 0.85);
+      color: white;
+    }
+
+    .card-info {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-meta .dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    /* ===== No Results ===== */
+    .no-results {
+      display: none;
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--text-muted);
+    }
+
+    .no-results.visible {
+      display: block;
+    }
+
+    .no-results-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .no-results h3 {
+      font-size: 22px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .no-results p {
+      font-size: 15px;
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .footer span {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+    }
+
+    /* ===== Scroll to Top ===== */
+    .scroll-top {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px var(--glow-primary);
+      z-index: 99;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s var(--transition-smooth);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scroll-top.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scroll-top:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 28px var(--glow-primary);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .header-stats {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: 28px;
+      }
+
+      .hero p {
+        font-size: 14px;
+      }
+
+      .anime-grid {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 14px;
+      }
+
+      .card-info {
+        padding: 10px;
+      }
+
+      .card-title {
+        font-size: 13px;
+      }
+
+      .filters {
+        justify-content: flex-start;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 8px;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      .filters::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .anime-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .hero {
+        padding: 32px 16px 24px;
+      }
+
+      .hero h1 {
+        font-size: 24px;
+      }
+    }
+
+    /* ===== Loading skeleton ===== */
+    .card-image.loading {
+      background: linear-gradient(90deg, var(--bg-card) 0%, var(--bg-card-hover) 50%, var(--bg-card) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Hidden for search */
+    .anime-card.hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-effects">
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a class="logo" href="#">
+        <div class="logo-icon">D</div>
+        <div>
+          <div class="logo-text">DTW Anime Dub</div>
+          <div class="logo-subtitle">مدبلج بالعربية</div>
+        </div>
+      </a>
+      <div class="header-stats">
+        <div class="stat-item">
+          <div class="stat-number" id="total-count">0</div>
+          <div class="stat-label">أنمي</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">مدبلج</div>
+          <div class="stat-label">عربي</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>🎬 مكتبة الأنمي المدبلج</h1>
+    <p>اكتشف مجموعة واسعة من الأنميات المدبلجة بالعربية — ابحث وشاهد الآن!</p>
+  </section>
+
+  <!-- Search -->
+  <div class="search-section">
+    <div class="search-wrapper">
+      <input type="text" id="search" class="search-input" placeholder="🔍 ابحث عن أنمي..." autocomplete="off" />
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    </div>
+    <div class="search-count">يتم عرض <span id="visible-count">0</span> أنمي</div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">الكل</button>
+    <button class="filter-btn" data-filter="شونين">شونين</button>
+    <button class="filter-btn" data-filter="أكشن">أكشن</button>
+    <button class="filter-btn" data-filter="رياضة">رياضة</button>
+    <button class="filter-btn" data-filter="كلاسيك">كلاسيك</button>
+    <button class="filter-btn" data-filter="كوميديا">كوميديا</button>
+    <button class="filter-btn" data-filter="غموض">غموض</button>
+  </div>
+
+  <!-- Main Grid -->
+  <main class="main-content">
+    <div class="anime-grid" id="anime-grid">
+      <!-- Cards will be injected by JS -->
+    </div>
+    <div class="no-results" id="no-results">
+      <div class="no-results-icon">😔</div>
+      <h3>لم يتم العثور على نتائج</h3>
+      <p>حاول البحث بكلمة مختلفة</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2026 <span>DTW Anime Dub</span> — جميع الحقوق محفوظة</p>
+  </footer>
+
+  <!-- Scroll to Top -->
+  <button class="scroll-top" id="scroll-top" title="العودة للأعلى">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <script>
+    // ===== Anime Data =====
+    const animeData = [
+      {
+        title: "بلاك كلوفر",
+        titleEn: "Black Clover",
+        img: "https://i.ibb.co/fY40ts48/2c915afc6cb.jpg",
+        url: "https://hgrityt.blogspot.com/2026/03/black-clover-player-body-background.html",
+        keywords: "هجوم العمالقة ايرين ميكاسا بلاك كلوفر",
+        details: "Season 1",
+        category: "شونين"
+      },
+      {
+        title: "Re:Zero",
+        titleEn: "Re:Zero - Starting Life in Another World",
+        img: "https://i.ibb.co/PsRw218M/c7f19a33a2b.jpg",
+        url: "go:rz",
+        keywords: "rezero re zero starting life in another world emilia subaru rem ريزيرو",
+        details: "3 مواسم مدبلجة",
+        category: "شونين"
+      },
+      {
+        title: "حكم عليه ان يكون بطلا",
+        titleEn: "Sentenced to Be a Hero",
+        img: "https://i.ibb.co/GfVBMZgL/image.jpg",
+        url: "https://hgrityt.blogspot.com/2026/01/114-root-bg121212-card-bg1f1f1f-card.html",
+        keywords: "انمي حكم عليه ان يكون بطلا",
+        details: "Season 1",
+        category: "أكشن"
+      },
+      {
+        title: "Sakamoto Days",
+        titleEn: "Sakamoto Days",
+        img: "https://i.ibb.co/N63j5YPV/083b42e89c9.jpg",
+        url: "https://hgrityt.blogspot.com/2025/09/body-margin0-font-familysans-serif.html",
+        keywords: "ساكاموتو ديز ايام ساكاموتو جريمة sakamoto days",
+        details: "مواسم متعددة",
+        category: "أكشن"
+      },
+      {
+        title: "Solo Leveling",
+        titleEn: "Solo Leveling",
+        img: "https://cartoony.net/assets/img/posters/7a11a156-164a-460a-97a8-76145b098eb4_cover.webp",
+        url: "https://hgrityt.blogspot.com/2026/03/solo-leveling-player-body-background.html",
+        keywords: "سحر سولو ليفيلينج ليفيلينق جين وو سون شاي هاي ان صيادون",
+        details: "Season 1",
+        category: "أكشن"
+      },
+      {
+        title: "هجوم العمالقة",
+        titleEn: "Attack on Titan S4",
+        img: "https://i.ibb.co/N2r1ggxs/94854160da9.jpg",
+        url: "https://hgrityt.blogspot.com/2025/09/114-root-bg121212-card-bg1f1f1f-card_19.html",
+        keywords: "هجوم العمالقة ايرين ميكاسا attack on titan",
+        details: "الموسم الرابع",
+        category: "شونين"
+      },
+      {
+        title: "Tokyo Ghoul",
+        titleEn: "Tokyo Ghoul",
+        img: "https://i.ibb.co/qMSYycFv/01ad10dc0e9.jpg",
+        url: "https://hgrityt.blogspot.com/2025/09/body-font-family-arial-sans-serif_10.html",
+        keywords: "tokyo ghoul غول طوكيو غول غيلان",
+        details: "جميع المواسم",
+        category: "أكشن"
+      },
+      {
+        title: "Burning Kabaddi",
+        titleEn: "Burning Kabaddi",
+        img: "https://i.ibb.co/yBck4GwW/63397b350e1.jpg",
+        url: "https://hgrityt.blogspot.com/2025/09/body-margin0-font-familysystem-uisans_9.html",
+        keywords: "Burning Kabaddi كابادي مشتعلة الكابادي رياضة",
+        details: "جميع المواسم",
+        category: "رياضة"
+      },
+      {
+        title: "اكوداما درايف",
+        titleEn: "Akudama Drive",
+        img: "https://i.ibb.co/gb48kTgm/a6961c2aae3.jpg",
+        url: "https://hgrityt.blogspot.com/2025/09/body-margin0-font-familysystem-uisans.html",
+        keywords: "اكوداما درايف صاباات جرائم جريمة",
+        details: "جميع المواسم",
+        category: "أكشن"
+      },
+      {
+        title: "Doraemon",
+        titleEn: "Doraemon",
+        img: "https://cartoony.net/assets/img/posters/1033_cover.webp",
+        url: "https://hgrityt.blogspot.com/2025/09/body-background-121212-color-fff-font.html",
+        keywords: "دورايمون نوبي كوميديا مدرسة",
+        details: "جميع المواسم",
+        category: "كوميديا"
+      },
+      {
+        title: "My Hero Academia",
+        titleEn: "My Hero Academia",
+        img: "https://cdn.spacetoongo.com/%D9%87%D9%8A%D8%B1%D9%88%20%D8%A7%D9%84%D8%A7%D9%88%D9%84.jpg",
+        url: "go:myh",
+        keywords: "My Hero Academia اكادمية الابطال أكاديمية الأبطال ميدوريا باكوغو تودوروكي اول مايت",
+        details: "جميع المواسم",
+        category: "شونين"
+      },
+      {
+        title: "Spy x Family",
+        titleEn: "Spy x Family",
+        img: "https://stardima.one/watch/wp-content/uploads/2023/05/mvolqXssikgLeUomc59cB2RkH1k-185x278.jpg",
+        url: "https://hgrityt.blogspot.com/2025/08/body-font-family-arial-sans-serif_30.html",
+        keywords: "Spy x Family عائلة الجاسوسات جاسوس جواسيس",
+        details: "جميع المواسم",
+        category: "كوميديا"
+      },
+      {
+        title: "LINK CLICK S2",
+        titleEn: "LINK CLICK Season 2",
+        img: "https://stardima.one/watch/wp-content/uploads/2024/08/lYyW4NT76OsSnU30ETUCC2Ev7Ou-185x278.jpg",
+        url: "https://hgrityt.blogspot.com/2025/08/link-click-body-background-121212-color_044478800.html",
+        keywords: "LINK CLICK S2 2 نقطة الزمن",
+        details: "الموسم الثاني",
+        category: "غموض"
+      },
+      {
+        title: "LINK CLICK",
+        titleEn: "LINK CLICK Season 1",
+        img: "https://stardima.one/watch/wp-content/uploads/2024/08/3cyLMR577jQ2steJATIJ3tpxtoP-185x278.jpg",
+        url: "https://hgrityt.blogspot.com/2025/08/link-click-body-background-121212-color.html",
+        keywords: "LINK CLICK نقطة الزمن",
+        details: "Season 1",
+        category: "غموض"
+      },
+      {
+        title: "Magic Kaito",
+        titleEn: "Magic Kaito",
+        img: "https://cdn.spacetoongo.com/images/1a59b-dub-18.jpg",
+        url: "go:mkk",
+        keywords: "كايتو كيد magic kaito كيد الساحر",
+        details: "الموسم الأول",
+        category: "غموض"
+      },
+      {
+        title: "Slam Dunk",
+        titleEn: "Slam Dunk",
+        img: "https://i.ibb.co/DHmjxS46/images.jpg",
+        url: "https://hgrityt.blogspot.com/2025/08/body-font-family-arial-sans-serif_51.html",
+        keywords: "slam dunk سلام دانك كرة السلة رياضة",
+        details: "جميع المواسم",
+        category: "رياضة"
+      },
+      {
+        title: "Kuroko's Basketball",
+        titleEn: "Kuroko's Basketball",
+        img: "https://cdn.spacetoongo.com/images/70c93-1a1e6-poster2-copy.jpg",
+        url: "https://hgrityt.blogspot.com/2025/08/body-font-family-arial-sans-serif_25.html",
+        keywords: "Kuroko's Basketball كوروكو باسكت بول كرة السلة رياضة",
+        details: "جميع المواسم",
+        category: "رياضة"
+      },
+      {
+        title: "HUNTER X HUNTER",
+        titleEn: "Hunter x Hunter (2011)",
+        img: "https://i.ibb.co/4gnxxKZd/81r7-HSku-H7-L.jpg",
+        url: "https://hgrityt.blogspot.com/2025/08/body-background000-colorfff-font_25.html",
+        keywords: "القناص الصياد هنتر اكس هنتر غون كيلوا كورابيكا hunter x hunter",
+        details: "2011 • جميع المواسم",
+        category: "شونين"
+      },
+      {
+        title: "HUNTER X HUNTER",
+        titleEn: "Hunter x Hunter (1999)",
+        img: "https://cartoony.net/assets/img/posters/b90834d3-6601-4591-b6a7-d1b8311ce384_cover.webp",
+        url: "https://hgrityt.blogspot.com/2025/09/body-background-121212-color-fff-font_3.html",
+        keywords: "القناص الصياد هنتر اكس هنتر غون كيلوا كورابيكا hunter x hunter 1999",
+        details: "1999",
+        category: "كلاسيك"
+      },
+      {
+        title: "Dragon Ball",
+        titleEn: "Dragon Ball All Series",
+        img: "https://i.ibb.co/My2bBtLt/images.jpg",
+        url: "go:drag",
+        keywords: "غوكو كاكاروت دراغون بول dragonball dbz db super vegeta",
+        details: "جميع المواسم",
+        category: "شونين"
+      },
+      {
+        title: "BeyBattle Burst",
+        titleEn: "BeyBattle Burst",
+        img: "https://cdn.spacetoongo.com/images/7b2cf-beybattle-burst-poster-3.jpg",
+        url: "go:beyblade",
+        keywords: "بي بليد beyblade بيباتل بي باتل burst شهاب",
+        details: "جميع المواسم",
+        category: "أكشن"
+      },
+      {
+        title: "Blue Lock",
+        titleEn: "Blue Lock",
+        img: "https://i.ibb.co/XrMPgrp2/1.png",
+        url: "go:blo",
+        keywords: "blue lock بلو لوك ايساغي bachira nagi barou",
+        details: "الموسم الأول والثاني",
+        category: "رياضة"
+      },
+      {
+        title: "Naruto Shippuden",
+        titleEn: "Naruto Shippuden",
+        img: "https://cartoony.net/assets/img/posters/d53dd621-b3b2-482a-9aa1-85766959e9a7_cover.webp",
+        url: "go:Naruto s",
+        keywords: "ناروتو naruto shippuden ساسكي ساكورا كاكاشي",
+        details: "2007 - 2017",
+        category: "شونين"
+      },
+      {
+        title: "Detective Conan",
+        titleEn: "Detective Conan",
+        img: "https://i0.wp.com/f.gateanime.com/wp-content/uploads/2021/02/9ccc4b40872a9b616fe5d6848c446048-19186-poster-e1612657644898.jpg?resize=185%2C278&ssl=1",
+        url: "go:conan",
+        keywords: "كونان المحقق conan detective شينتشي كودو",
+        details: "التقييم: 8.4/10",
+        category: "غموض"
+      },
+      {
+        title: "Megalobox",
+        titleEn: "Megalobox",
+        img: "https://cdn.spacetoongo.com/megalobox%20dd%20(1).jpg",
+        url: "go:megas",
+        keywords: "ميغالوبوكس مصارعة ملاكمة megalobox",
+        details: "التقييم: 7.75/10",
+        category: "رياضة"
+      },
+      {
+        title: "Dr. Stone",
+        titleEn: "Dr. Stone",
+        img: "https://i0.wp.com/f.gateanime.com/wp-content/uploads/2023/01/9aea2dee70163240a5688c4b58aca89a-32612-poster-scaled.jpg?resize=185%2C278&ssl=1",
+        url: "go:DrStone",
+        keywords: "دكتور ستون dr stone سينكو كروم",
+        details: "التقييم: 8.0/10",
+        category: "شونين"
+      },
+      {
+        title: "Tokyo Revengers",
+        titleEn: "Tokyo Revengers",
+        img: "https://i0.wp.com/f.gateanime.com/wp-content/uploads/2023/02/%D8%AC%D9%85%D9%8A%D8%B9-%D8%AD%D9%84%D9%82%D8%A7%D8%AA-%D8%A7%D9%86%D9%85%D9%8A-Tokyo-Revengers-%D9%85%D8%AF%D8%A8%D9%84%D8%AC-%D8%A7%D9%88%D9%86%D9%84%D8%A7%D9%8A%D9%86-%D8%AA%D8%AD%D9%85%D9%8A%D9%84-%D9%85%D8%A8%D8%A7%D8%B4%D8%B1.jpg?resize=185%2C278&ssl=1",
+        url: "go:Tokyo Reve",
+        keywords: "طوكيو ريفنجز tokyo revengers مانجي كين",
+        details: "2021",
+        category: "أكشن"
+      },
+      {
+        title: "Inazuma Eleven",
+        titleEn: "Inazuma Eleven All Series",
+        img: "https://i.ibb.co/G3MJPNHg/inazuma-go-cover.png",
+        url: "go:abt",
+        keywords: "اينازوما inazuma eleven go أبطال الكرة عامر بيان جميع الأجزاء",
+        details: "جميع الأجزاء",
+        category: "رياضة"
+      },
+      {
+        title: "One Piece",
+        titleEn: "One Piece",
+        img: "https://i0.wp.com/f.gateanime.com/wp-content/uploads/2022/06/%D8%AC%D9%85%D9%8A%D8%B9-%D9%85%D9%88%D8%A7%D8%B3%D9%85-%D8%A7%D9%86%D9%85%D9%8A-%D9%88%D9%86-%D8%A8%D9%8A%D8%B3-One-Piece-%D9%85%D8%AF%D8%A8%D9%84%D8%AC%D8%A9-%D8%A8%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-%D8%A7%D9%88%D9%86%D9%84%D8%A7%D9%8A%D9%86-%D8%AA%D8%AD%D9%85%D9%8A%D9%84-%D9%85%D8%A8%D8%A7%D8%B4%D8%B1.jpg?resize=185%2C278&ssl=1",
+        url: "go:onepd",
+        keywords: "ون بيس one piece لوفي زورو nami",
+        details: "1999",
+        category: "شونين"
+      },
+      {
+        title: "Yowamushi Pedal",
+        titleEn: "Yowamushi Pedal",
+        img: "https://i.ibb.co/F4ysgpqr/1775518299970-019d6522-08a6-7e53-9b25-e80d376ff71a.png",
+        url: "go:yp",
+        keywords: "يواموشي بيدال دراجات رياضة",
+        details: "مسلسل تلفزيوني",
+        category: "رياضة"
+      },
+      {
+        title: "Yakusoku no Neverland",
+        titleEn: "The Promised Neverland",
+        img: "https://animezid.cam/uploads/thumbs/c5d3f6229-1.jpg",
+        url: "go:neverland",
+        keywords: "نيفرلاند الموعودة ايما عفاريت",
+        details: "مسلسل تلفزيوني",
+        category: "غموض"
+      },
+      {
+        title: "Baki Hanma",
+        titleEn: "Baki Hanma",
+        img: "https://i.ibb.co/cXS8bqfH/f2e46546c-1.jpg",
+        url: "go:baki",
+        keywords: "باكي baki hanma",
+        details: "2021",
+        category: "أكشن"
+      },
+      {
+        title: "Naruto",
+        titleEn: "Naruto",
+        img: "https://cartoony.net/assets/img/posters/801eb1ed-49cf-4baf-8493-a56efa1e393e_cover.webp",
+        url: "go:naruto",
+        keywords: "ناروتو naruto uzumaki",
+        details: "2002",
+        category: "شونين"
+      },
+      {
+        title: "Bleach",
+        titleEn: "Bleach",
+        img: "https://i.ibb.co/6cZv25v9/74796.jpg",
+        url: "go:Bleach",
+        keywords: "بليتش bleach ايشغو ichigo",
+        details: "2004",
+        category: "شونين"
+      },
+      {
+        title: "Boruto",
+        titleEn: "Boruto: Naruto Next Generations",
+        img: "https://i0.wp.com/f.gateanime.com/wp-content/uploads/2023/02/%D8%AC%D9%85%D9%8A%D8%B9-%D8%AD%D9%84%D9%82%D8%A7%D8%AA-%D8%A7%D9%86%D9%85%D9%8A-%D8%A8%D9%88%D8%B1%D9%88%D8%AA%D9%88-%D8%A7%D9%84%D8%A3%D8%AC%D9%8A%D8%A7%D9%84-%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D9%85%D8%A9-%D9%85%D9%86-%D9%86%D8%A7%D8%B1%D9%88%D8%AA%D9%88-%D9%85%D8%AF%D8%A8%D9%84%D8%AC%D8%A9-%D8%A7%D9%88%D9%86%D9%84%D8%A7%D9%8A%D9%86-%D8%AA%D8%AD%D9%85%D9%8A%D9%84-%D9%85%D8%A8%D8%A7%D8%B4%D8%B1.jpg?resize=185%2C278&ssl=1",
+        url: "go:Boruto",
+        keywords: "بوروتو boruto naruto next generations اوزومكي",
+        details: "2017",
+        category: "شونين"
+      },
+      {
+        title: "Jujutsu Kaisen",
+        titleEn: "Jujutsu Kaisen",
+        img: "https://i.ibb.co/KpYwhJqD/c0627ebe456.jpg",
+        url: "go:juju",
+        keywords: "جوجوتسو jujutsu kaisen yuji gojo",
+        details: "2020",
+        category: "شونين"
+      },
+      {
+        title: "النمر المقنع",
+        titleEn: "Tiger Mask",
+        img: "https://cartoony.net/assets/img/posters/819_cover.webp",
+        url: "https://hgrityt.blogspot.com/2025/08/body-margin-0-background-000-color-fff.html",
+        keywords: "النمر المقنع عزام ميادة",
+        details: "جميع المواسم",
+        category: "كلاسيك"
+      },
+      {
+        title: "Demon Slayer",
+        titleEn: "Demon Slayer",
+        img: "https://i.ibb.co/KxT8BJ0P/download.png",
+        url: "go:demons",
+        keywords: "demon slayer قاتل الشياطين تانجيرو nezuko kimetsu no yaiba",
+        details: "2019",
+        category: "شونين"
+      },
+
+      {
+        title: "سباق السيارات",
+        titleEn: "Grand Prix Race",
+        img: "https://cartoony.net/assets/img/posters/866_cover.webp",
+        url: "https://hgrityt.blogspot.com/2025/09/body-background-121212-color-fff-font_2.html",
+        keywords: "السباق الكبير سيارات العاب",
+        details: "1989",
+        category: "كلاسيك"
+      },
+      {
+        title: "هزيم الرعد",
+        titleEn: "Hazeem Al Ra3d",
+        img: "https://cartoony.net/assets/img/posters/182_cover.webp",
+        url: "https://hgrityt.blogspot.com/2025/08/body-background-color000-colorffd700.html",
+        keywords: "سيف النار نجم الشمال هزيم الرعد",
+        details: "جميع المواسم",
+        category: "كلاسيك"
+      },
+      {
+        title: "مدرسة الكونغ فو",
+        titleEn: "Kung Fu School",
+        img: "https://cartoony.net/assets/img/posters/364_cover.webp",
+        url: "https://hgrityt.blogspot.com/2025/09/body-background-121212-color-fff-font_74.html",
+        keywords: "مدرسة الكونغ فو",
+        details: "1988",
+        category: "كلاسيك"
+      },
+      {
+        title: "المقاتل النبيل",
+        titleEn: "Noble Fighter",
+        img: "https://cartoony.net/assets/img/posters/e3b806d6-074c-429a-9031-32f1fbff32c8_cover.webp",
+        url: "https://hgrityt.blogspot.com/2025/09/body-background-121212-color-fff-font_32.html",
+        keywords: "المقاتل النبيل",
+        details: "2004",
+        category: "كلاسيك"
+      },
+      {
+        title: "Fist of the North Star",
+        titleEn: "Fist of the North Star",
+        img: "https://cdn.spacetoongo.com/images/6e489-fist-of-the-north-star.jpg",
+        url: "https://hgrityt.blogspot.com/2025/08/body-background000-colorfff-font_56.html",
+        keywords: "سيف النار نجم الشمال fist of the north star",
+        details: "جميع المواسم",
+        category: "كلاسيك"
+      }
+    ];
+
+    // ===== Render Cards =====
+    const grid = document.getElementById('anime-grid');
+    const noResults = document.getElementById('no-results');
+    const searchInput = document.getElementById('search');
+    const visibleCountEl = document.getElementById('visible-count');
+    const totalCountEl = document.getElementById('total-count');
+    const scrollTopBtn = document.getElementById('scroll-top');
+
+    totalCountEl.textContent = animeData.length;
+
+    function renderCards(data) {
+      grid.innerHTML = '';
+      if (data.length === 0) {
+        noResults.classList.add('visible');
+        visibleCountEl.textContent = '0';
+        return;
+      }
+      noResults.classList.remove('visible');
+      visibleCountEl.textContent = data.length;
+
+      data.forEach((anime, index) => {
+        const card = document.createElement('a');
+        card.href = anime.url;
+        card.className = 'anime-card';
+        card.setAttribute('data-keywords', anime.keywords);
+        card.setAttribute('data-category', anime.category);
+        card.style.animationDelay = `${Math.min(index * 0.03, 0.6)}s`;
+
+        card.innerHTML = `
+          <div class="card-image">
+            <img src="${anime.img}" alt="${anime.title}" loading="lazy" onerror="this.style.display='none'" />
+            <div class="card-overlay">
+              <div class="play-indicator">
+                <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"></polygon></svg>
+              </div>
+            </div>
+            <div class="card-badge badge-tv">TV</div>
+          </div>
+          <div class="card-info">
+            <div class="card-title">${anime.title}</div>
+            <div class="card-meta">
+              <span>${anime.details}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Initial render
+    renderCards(animeData);
+
+    // ===== Search =====
+    let activeFilter = 'all';
+
+    function filterAndSearch() {
+      const query = searchInput.value.toLowerCase().trim();
+      const filtered = animeData.filter(anime => {
+        const matchesCategory = activeFilter === 'all' || anime.category === activeFilter;
+        const matchesSearch = !query ||
+          anime.title.toLowerCase().includes(query) ||
+          anime.titleEn.toLowerCase().includes(query) ||
+          anime.keywords.toLowerCase().includes(query);
+        return matchesCategory && matchesSearch;
+      });
+      renderCards(filtered);
+    }
+
+    searchInput.addEventListener('input', filterAndSearch);
+
+    // ===== Category Filters =====
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        filterAndSearch();
+      });
+    });
+
+    // ===== Scroll to Top =====
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 400) {
+        scrollTopBtn.classList.add('visible');
+      } else {
+        scrollTopBtn.classList.remove('visible');
+      }
+    });
+
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>

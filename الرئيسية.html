@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DTW Anime</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-deep: #050810;
+      --bg-card: #0d1117;
+      --bg-surface: #111827;
+      --accent: #6c63ff;
+      --accent2: #ff6584;
+      --accent3: #43e97b;
+      --gold: #ffd700;
+      --text: #f0f0f0;
+      --text-dim: #8892a4;
+      --border: rgba(108,99,255,0.15);
+      --glow: 0 0 20px rgba(108,99,255,0.4);
+    }
+ .slide::after {
+  pointer-events: none;
+}
+ 
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+    body {
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      min-height: 100vh;
+      padding-bottom: 80px;
+      overflow-x: hidden;
+    }
+ 
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+ 
+    /* ===== HEADER ===== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5,8,16,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+ 
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+ 
+    /* ===== HERO SLIDER ===== */
+    .hero-section {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+ 
+    .slides {
+      display: flex;
+      transition: transform 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+    }
+ 
+    .slide {
+      min-width: 100%;
+      position: relative;
+    }
+ 
+    .slide a { display: block; }
+ 
+    .slide img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+ 
+    .slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(5,8,16,0.95) 0%, rgba(5,8,16,0.2) 60%, transparent 100%);
+    }
+ 
+    .slide-indicators {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 10;
+    }
+ 
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .dot.active {
+      width: 20px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+ 
+    .slider-btns {
+      position: absolute;
+      top: 50%;
+      width: 100%;
+      transform: translateY(-50%);
+      display: flex;
+      justify-content: space-between;
+      padding: 0 12px;
+      z-index: 10;
+    }
+ 
+    .slider-btns button {
+      background: rgba(108,99,255,0.2);
+      border: 1px solid rgba(108,99,255,0.3);
+      color: white;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      backdrop-filter: blur(8px);
+    }
+    .slider-btns button:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+ 
+    /* ===== CONTENT ===== */
+    .content { padding: 20px 16px; position: relative; z-index: 1; }
+ 
+    /* ===== SECTION HEADER ===== */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+ 
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+ 
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 18px;
+      background: linear-gradient(to bottom, var(--accent), var(--accent2));
+      border-radius: 2px;
+      display: inline-block;
+    }
+ 
+    .see-all {
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+ 
+    /* ===== HORIZONTAL SCROLL ROWS ===== */
+    .row-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .row-scroll::-webkit-scrollbar { display: none; }
+ 
+    /* ===== EPISODE CARD (wide) ===== */
+    .ep-card {
+      flex-shrink: 0;
+      width: 140px;
+      position: relative;
+    }
+ 
+    .ep-card a { text-decoration: none; color: var(--text); }
+ 
+    .ep-thumb {
+      width: 100%;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      transition: transform 0.3s;
+    }
+    .ep-card:hover .ep-thumb { transform: scale(1.04); }
+ 
+    .ep-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: var(--accent);
+      color: white;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+ 
+    .ep-info { padding: 6px 2px 0; }
+    .ep-title { font-size: 12px; font-weight: 600; line-height: 1.3; margin-bottom: 2px; }
+    .ep-num { font-size: 11px; color: var(--accent); font-weight: 700; }
+ 
+    /* ===== POSTER CARD (tall) ===== */
+    .poster-card {
+      flex-shrink: 0;
+      width: 110px;
+    }
+ 
+    .poster-card a { text-decoration: none; color: var(--text); }
+ 
+    .poster-wrap {
+      width: 100%;
+      aspect-ratio: 3/4;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+ 
+    .poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s;
+    }
+    .poster-card:hover .poster-img { transform: scale(1.07); }
+ 
+    .poster-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(5,8,16,0.85) 0%, transparent 50%);
+    }
+ 
+    .poster-rating {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(0,0,0,0.6);
+      color: var(--gold);
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      backdrop-filter: blur(4px);
+      z-index: 2;
+    }
+ 
+    .poster-name {
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 6px;
+      text-align: center;
+      color: var(--text);
+    }
+ 
+    /* ===== LIVE CHANNEL CARD ===== */
+    .live-card {
+      flex-shrink: 0;
+      width: 130px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .live-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--glow);
+    }
+ 
+    .live-card a { text-decoration: none; display: block; }
+ 
+    .live-thumb {
+      width: 100%;
+      height: 75px;
+      object-fit: cover;
+    }
+ 
+    .live-label {
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+ 
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff3b3b;
+      box-shadow: 0 0 6px #ff3b3b;
+      animation: pulse 1.4s infinite;
+    }
+ 
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+ 
+    /* ===== SECTION SPACING ===== */
+    .section { margin-bottom: 28px; }
+ 
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(13,17,23,0.96);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 0 14px;
+      z-index: 100;
+    }
+ 
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text-dim);
+      transition: color 0.2s;
+      font-size: 10px;
+      font-weight: 500;
+    }
+ 
+    .nav-item i { font-size: 20px; }
+ 
+    .nav-item.active { color: var(--accent); }
+    .nav-item.active i { filter: drop-shadow(0 0 6px var(--accent)); }
+ 
+    /* ===== MENU OVERLAY ===== */
+    .menu-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5,8,16,0.97);
+      z-index: 200;
+      flex-direction: column;
+      padding: 60px 24px 24px;
+    }
+ 
+    .menu-overlay.active { display: flex; }
+ 
+    .menu-close {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 22px;
+      cursor: pointer;
+    }
+ 
+    .menu-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 36px;
+    }
+ 
+    .menu-links { display: flex; flex-direction: column; gap: 6px; }
+ 
+    .menu-link {
+      padding: 16px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+ 
+    .menu-link i { color: var(--accent); width: 20px; text-align: center; }
+    .menu-link:hover { border-color: var(--accent); background: rgba(108,99,255,0.1); }
+ 
+    /* ===== SCROLL ANIMATIONS ===== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 0.5s forwards;
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in:nth-child(1) { animation-delay: 0.05s; }
+    .fade-in:nth-child(2) { animation-delay: 0.1s; }
+    .fade-in:nth-child(3) { animation-delay: 0.15s; }
+    .fade-in:nth-child(4) { animation-delay: 0.2s; }
+    .fade-in:nth-child(5) { animation-delay: 0.25s; }
+ 
+    /* ===== SEARCH BAR ===== */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .search-bar i { color: var(--text-dim); font-size: 14px; }
+    .search-bar input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 14px;
+      width: 100%;
+      text-align: right;
+    }
+    .search-bar input::placeholder { color: var(--text-dim); }
+  </style>
+</head>
+<body>
+ 
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">DTW ANIME</div>
+</div>
+ 
+<!-- HERO SLIDER -->
+<div class="hero-section">
+  <div class="slides" id="slides">
+    <div class="slide">
+      <a href="go:demons">
+        <img src="https://i.ibb.co/4ZqfHZMD/1775399899277-019d5e13-5a26-755c-902a-0f4aa60c9641.png" alt="Demon Slayer">
+      </a>
+    </div>
+        <div class="slide">
+      <a href="go:drag">
+        <img src="https://i.ibb.co/R42L891m/55555.png" alt="Dragon Ball">
+      </a>
+    </div>
+    <div class="slide">
+      <a href="go:bleach">
+        <img src="https://i.ibb.co/Ng9frmDB/image.png" alt="Bleach">
+      </a>
+    </div>
+    <div class="slide">
+      <a href="https://hgrityt.blogspot.com/2025/08/body-font-family-arial-sans-serif_89.html">
+        <img src="https://i.ibb.co/F4WQJNn0/m9897.png" alt="Dr Stone">
+      </a>
+    </div>
+    <div class="slide">
+      <a href="go:boruto">
+        <img src="https://i.ibb.co/tpg8PNqD/bor.png" alt="Boruto">
+      </a>
+    </div>
+    <div class="slide">
+      <a href="go:naruto s">
+        <img src="https://i.ibb.co/pvW4skjn/628-banner.png" alt="Naruto">
+      </a>
+    </div>
+  </div>
+  <div class="slider-btns">
+    <button id="prev"><i class="fa fa-chevron-right"></i></button>
+    <button id="next"><i class="fa fa-chevron-left"></i></button>
+  </div>
+  <div class="slide-indicators" id="dots"></div>
+</div>
+ 
+<!-- MAIN CONTENT -->
+<div class="content">
+ 
+  
+ 
+  <!-- NEW EPISODES -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">الحلقات الجديدة</div>
+    </div>
+    <div class="row-scroll">
+      <div class="ep-card fade-in">
+        <a href="go:rz">
+          <div style="position:relative;border-radius:10px;overflow:hidden;">
+            <img class="ep-thumb" src="https://i.ibb.co/0pg7mWzQ/rezero.jpg" alt="Re:Zero">
+            <span class="ep-badge">جديد</span>
+          </div>
+          <div class="ep-info">
+            <div class="ep-title">Re:Zero</div>
+            <div class="ep-num">الموسم 3 - حلقة 16</div>
+          </div>
+        </a>
+      </div>
+      <div class="ep-card fade-in">
+        <a href="https://hgrityt.blogspot.com/2026/04/css-margin0padding0box-sizingborder-box.html">
+          <div style="position:relative;border-radius:10px;overflow:hidden;">
+            <img class="ep-thumb" src="https://i.ibb.co/N6RsQ50Y/1775397552641-019d5df0-1345-74b6-b2a4-f3cdb88d9c46.png" alt="Solo Leveling">
+            <span class="ep-badge">جديد</span>
+          </div>
+          <div class="ep-info">
+            <div class="ep-title">المحقق كونان االموسم 12</div>
+            <div class="ep-num">حلقة 1196</div>
+          </div>
+        </a>
+      </div>
+            <div class="ep-card fade-in">
+        <a href="https://hgrityt.blogspot.com/2026/03/solo-leveling-player-body-background.html">
+          <div style="position:relative;border-radius:10px;overflow:hidden;">
+            <img class="ep-thumb" src="https://cartoony.net/assets/img/home_slides/4703b8e5-53b4-409d-b499-7a811bf9356f_cover.webp" alt="Solo Leveling">
+            <span class="ep-badge">جديد</span>
+          </div>
+          <div class="ep-info">
+            <div class="ep-title">Solo Leveling</div>
+            <div class="ep-num">حلقة 25</div>
+          </div>
+        </a>
+      </div>
+      <div class="ep-card fade-in">
+        <a href="https://hgrityt.blogspot.com/2026/03/black-clover-player-body-background.html">
+          <div style="position:relative;border-radius:10px;overflow:hidden;">
+            <img class="ep-thumb" src="https://i.ibb.co/1GQJDjx4/banblack.jpg" alt="Black Clover">
+            <span class="ep-badge">جديد</span>
+          </div>
+          <div class="ep-info">
+            <div class="ep-title">Black Clover</div>
+            <div class="ep-num">حلقة 102</div>
+          </div>
+        </a>
+      </div>
+      <div class="ep-card fade-in">
+        <a href="go:juju">
+          <div style="position:relative;border-radius:10px;overflow:hidden;">
+            <img class="ep-thumb" src="https://i.ibb.co/mVRHw7Jd/juju.png" alt="Anime">
+            <span class="ep-badge" style="background:var(--accent2)">جديد</span>
+          </div>
+          <div class="ep-info">
+            <div class="ep-title">جوجوتسو كايسن</div>
+            <div class="ep-num">حلقة 23</div>
+          </div>
+        </a>
+      </div>
+      <div class="ep-card fade-in">
+        <a href="go:demons">
+          <div style="position:relative;border-radius:10px;overflow:hidden;">
+            <img class="ep-thumb" src="https://i.ibb.co/5mZqTKL/Kimetsu-no-Yaiba.jpg" alt="Anime">
+          </div>
+          <div class="ep-info">
+            <div class="ep-title">قاتل الشياطين</div>
+            <div class="ep-num">حلقة 8</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- TOP RATED -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">الأكثر تقييماً</div>
+    </div>
+    <div class="row-scroll">
+      <div class="poster-card fade-in">
+        <a href="https://hgrityt.blogspot.com/2026/03/black-clover-player-body-background.html">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://i.ibb.co/fY40ts48/2c915afc6cb.jpg" alt="Black Clover">
+            <div class="poster-rating"><i class="fa fa-star" style="font-size:8px"></i> 8.3</div>
+          </div>
+          <div class="poster-name">Black Clover</div>
+        </a>
+      </div>
+      <div class="poster-card fade-in">
+        <a href="https://hgrityt.blogspot.com/2026/03/solo-leveling-player-body-background.html">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://cartoony.net/assets/img/posters/7a11a156-164a-460a-97a8-76145b098eb4_cover.webp" alt="Solo Leveling">
+            <div class="poster-rating"><i class="fa fa-star" style="font-size:8px"></i> 9.4</div>
+          </div>
+          <div class="poster-name">Solo Leveling</div>
+        </a>
+      </div>
+      <div class="poster-card fade-in">
+        <a href="go:DrStone">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://i0.wp.com/f.gateanime.com/wp-content/uploads/2019/09/0ee8a8fdb2dbb566637f8b81047f8383-19-poster.jpg" alt="Dr. Stone">
+            <div class="poster-rating"><i class="fa fa-star" style="font-size:8px"></i> 8.7</div>
+          </div>
+          <div class="poster-name">Dr. Stone</div>
+        </a>
+      </div>
+      <div class="poster-card fade-in">
+        <a href="go:drag">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://i.ibb.co/My2bBtLt/images.jpg" alt="Dragon Ball">
+            <div class="poster-rating"><i class="fa fa-star" style="font-size:8px"></i> 9.0</div>
+          </div>
+          <div class="poster-name">Dragon Ball</div>
+        </a>
+      </div>
+      <div class="poster-card fade-in">
+        <a href="go:naruto">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://cartoony.net/assets/img/posters/801eb1ed-49cf-4baf-8493-a56efa1e393e_cover.webp" alt="Naruto">
+            <div class="poster-rating"><i class="fa fa-star" style="font-size:8px"></i> 9.2</div>
+          </div>
+          <div class="poster-name">Naruto</div>
+        </a>
+      </div>
+      <div class="poster-card fade-in">
+        <a href="go:neverland">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://i0.wp.com/f.gateanime.com/wp-content/uploads/2019/09/861c23fafa770b4567ea33a87c2e72ba-1200-poster.jpg" alt="Neverland">
+            <div class="poster-rating"><i class="fa fa-star" style="font-size:8px"></i> 8.9</div>
+          </div>
+          <div class="poster-name">نيفرلاند</div>
+        </a>
+      </div>
+      <div class="poster-card fade-in">
+        <a href="go:bleach">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://i0.wp.com/f.gateanime.com/wp-content/uploads/2021/11/%D8%AC%D9%85%D9%8A%D8%B9-%D8%AD%D9%84%D9%82%D8%A7%D8%AA-%D8%A7%D9%86%D9%85%D9%8A-Bleach-%D9%85%D8%AF%D8%A8%D9%84%D8%AC%D8%A9-%D8%A7%D9%88%D9%86%D9%84%D8%A7%D9%8A%D9%86-%D8%AA%D8%AD%D9%85%D9%8A%D9%84-%D9%85%D8%A8%D8%A7%D8%B4%D8%B1.jpg" alt="Bleach">
+            <div class="poster-rating"><i class="fa fa-star" style="font-size:8px"></i> 8.8</div>
+          </div>
+          <div class="poster-name">Bleach</div>
+        </a>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- MOST WATCHED -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">الأكثر مشاهدة</div>
+    </div>
+    <div class="row-scroll">
+      <div class="poster-card fade-in">
+        <a href="go:blo">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://i.ibb.co/5gw3ygvM/1.png" alt="Blue Lock">
+          </div>
+          <div class="poster-name">بلو لوك</div>
+        </a>
+      </div>
+      <div class="poster-card fade-in">
+        <a href="go:conan">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://i0.wp.com/f.gateanime.com/wp-content/uploads/2021/02/9ccc4b40872a9b616fe5d6848c446048-19186-poster-e1612657644898.jpg" alt="Conan">
+          </div>
+          <div class="poster-name">كونان</div>
+        </a>
+      </div>
+      <div class="poster-card fade-in">
+        <a href="go:juju">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://i.ibb.co/4Bfj63T/998edcf3b3b.jpg" alt="Inazuma">
+          </div>
+          <div class="poster-name">جوجوتسو كايسن</div>
+        </a>
+      </div>
+      <div class="poster-card fade-in">
+        <a href="go:demons">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://i.ibb.co/KxT8BJ0P/download.png" alt="Demon Slayer">
+          </div>
+          <div class="poster-name">Demon Slayer</div>
+        </a>
+      </div>
+      <div class="poster-card fade-in">
+        <a href="go:naruto s">
+          <div class="poster-wrap">
+            <img class="poster-img" src="https://i.ibb.co/HfvtS4GL/image.jpg" alt="Naruto Shippuden">
+          </div>
+          <div class="poster-name">Naruto Shippuden</div>
+        </a>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- LIVE CHANNELS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">بث مباشر</div>
+    </div>
+    <div class="row-scroll">
+      <div class="live-card fade-in">
+        <a href="go:spacetoon">
+          <img class="live-thumb" src="https://i.ibb.co/pBhtV5Mq/spacetoon.png" alt="Spacetoon">
+          <div class="live-label">
+            <span class="live-dot"></span>
+            Spacetoon
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+ 
+</div>
+
+ 
+<script>
+  // Slider
+  const slidesEl = document.getElementById('slides');
+  const slideItems = slidesEl.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  let current = 0;
+
+  // Build dots
+  slideItems.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(i) {
+    current = i;
+    slidesEl.style.transform = `translateX(${i * 100}%)`;
+    document.querySelectorAll('.dot').forEach((d, j) => {
+      d.classList.toggle('active', j === i);
+    });
+  }
+
+  document.getElementById('next').onclick = () => {
+    goTo((current + 1) % slideItems.length);
+  };
+
+  document.getElementById('prev').onclick = () => {
+    goTo((current - 1 + slideItems.length) % slideItems.length);
+  };
+
+  setInterval(() => {
+    goTo((current + 1) % slideItems.length);
+  }, 5000);
+
+  // Menu
+  function toggleMenu() {
+    document.getElementById('menuOverlay').classList.toggle('active');
+  }
+
+  // Bottom nav
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.onclick = () => {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+    };
+  });
+</script>
+</body>
+</html>

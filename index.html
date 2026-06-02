@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أبطال الكرة - فرسان المجرة | DTW Anime Dub</title>
+<meta name="description" content="شاهد جميع حلقات أبطال الكرة - فرسان المجرة (سبيستون غو) مدبلج بالعربية">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+:root {
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #12121a;
+  --bg-card: #1a1a2e;
+  --bg-card-hover: #242444;
+  --accent-primary: #e040fb;
+  --accent-secondary: #7c4dff;
+  --accent-tertiary: #00e5ff;
+  --text-primary: #f0f0f5;
+  --text-secondary: #a0a0b8;
+  --text-muted: #6a6a80;
+  --border-color: rgba(255, 255, 255, 0.06);
+  --glow-primary: rgba(224, 64, 251, 0.3);
+  --card-shadow-hover: 0 8px 40px rgba(224, 64, 251, 0.15), 0 4px 20px rgba(0,0,0,0.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Cairo',sans-serif;
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  min-height:100vh;
+  overflow-x:hidden
+}
+.bg-effects{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.15;animation:floatOrb 20s infinite}
+.bg-orb:nth-child(1){width:500px;height:500px;background:var(--accent-primary);top:-100px;right:-100px}
+.bg-orb:nth-child(2){width:400px;height:400px;background:var(--accent-secondary);bottom:-50px;left:-100px}
+@keyframes floatOrb{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,40px)}}
+
+.header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-color);padding:0 24px}
+.header-inner{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff}
+.logo-text{font-size:24px;font-weight:800;background:linear-gradient(135deg,var(--accent-primary),var(--accent-tertiary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.anime-hero{position:relative;z-index:1;padding:40px 24px;display:flex;align-items:center;justify-content:center;gap:32px;max-width:1000px;margin:0 auto}
+.anime-poster{width:180px;min-width:180px;border-radius:16px;overflow:hidden;border:2px solid rgba(224,64,251,.2);box-shadow:var(--card-shadow-hover)}
+.anime-poster img{width:100%;display:block;aspect-ratio:2/3;object-fit:cover}
+
+.anime-details h1{font-size:36px;font-weight:900;margin-bottom:8px;background:linear-gradient(135deg,#fff,var(--accent-primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.anime-details .sub{color:var(--text-muted);margin-bottom:16px;font-size:14px}
+.tag{padding:6px 14px;border-radius:100px;font-size:12px;font-weight:600;background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));color:#fff;margin-left:8px}
+.anime-details p{margin-top:15px;color:var(--text-secondary);line-height:1.6}
+
+.video-container{display:none;position:relative;z-index:1;max-width:1000px;margin:0 auto 40px;padding:0 24px}
+.video-container.active{display:block}
+.video-wrapper{border-radius:16px;overflow:hidden;background:#000;border:1px solid rgba(224,64,251,.15)}
+.video-wrapper video{width:100%;display:block}
+#qs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#qs button{padding:6px 14px;border:1px solid var(--border-color);border-radius:8px;background:rgba(255,255,255,.05);color:var(--text-secondary);cursor:pointer;font-size:13px;font-family:'Cairo';transition:.2s}
+#qs button.on{border-color:var(--accent-primary);color:var(--accent-primary);background:rgba(224,64,251,.1)}
+#qs button:hover{border-color:var(--accent-primary)}
+.video-top{display:flex;justify-content:space-between;margin-bottom:10px;align-items:center}
+.video-top h3{color:var(--text-primary);font-size:18px}
+.close-btn{padding:8px 16px;border-radius:8px;border:1px solid var(--border-color);background:rgba(255,255,255,.05);color:var(--text-secondary);cursor:pointer;font-family:'Cairo';font-size:13px}
+.close-btn:hover{color:#fff;border-color:rgba(255,255,255,.2)}
+
+.episodes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;max-width:1000px;margin:0 auto;padding:0 24px 60px;position:relative;z-index:1}
+.episode-card{background:var(--bg-card);border:1px solid var(--border-color);padding:24px 12px;border-radius:16px;text-align:center;cursor:pointer;transition:.3s var(--transition-smooth,cubic-bezier(.4,0,.2,1))}
+.episode-card:hover{transform:translateY(-6px);border-color:var(--accent-primary);box-shadow:var(--card-shadow-hover)}
+.episode-card .ep-label{color:var(--accent-tertiary);font-size:13px}
+.episode-card .ep-number{font-size:24px;font-weight:800;color:#fff;display:block;margin-top:8px;font-family:'Cairo'}
+.episode-card .ep-cost{font-size:11px;color:var(--text-muted);margin-top:6px}
+.episode-card.loading{opacity:.5;pointer-events:none}
+#st{text-align:center;color:var(--text-muted);font-size:13px;margin-bottom:10px;position:relative;z-index:1}
+</style>
+</head>
+<body>
+
+<div class="bg-effects"><div class="bg-orb"></div><div class="bg-orb"></div></div>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">D</div>
+      <div class="logo-text">DTW Anime Dub</div>
+    </div>
+  </div>
+</header>
+
+<section class="anime-hero">
+  <div class="anime-poster">
+    <img src="https://cdn.spacetoongo.com/%D8%A3%D8%A8%D8%B7%D8%A7%D9%84%20%D8%A7%D9%84%D9%83%D8%B1%D8%A9%20%D9%81%D8%B1%D8%B3%D8%A7%D9%86%20%D8%A7%D9%84%D9%85%D8%AC%D8%B1%D8%A9/Poster-Arabic-logo.jpg" alt="أبطال الكرة - فرسان المجرة">
+  </div>
+  <div class="anime-details">
+    <h1>أبطال الكرة - فرسان المجرة</h1>
+    <div class="sub">Spacetoon Go — 20 حلقة</div>
+    <div><span class="tag">سبيستون غو</span></div>
+    <p>تنتهي بطولة آسيا بفوز فريق بيان على الفريق الأوزباكي وبعد انتهاء المباراة يكتشف الجميع أن البطولة لم تكن بطولة آسيا بل كانت مرحلة تصفيات بطولة المجرة.</p>
+  </div>
+</section>
+
+<div id="st">اضغط على أي حلقة للتشغيل</div>
+
+<div class="video-container" id="vc">
+  <div class="video-top">
+    <h3 id="vt">الحلقة</h3>
+    <button class="close-btn" onclick="closePlayer()">إغلاق</button>
+  </div>
+  <div id="qs"></div>
+  <div class="video-wrapper">
+    <video id="v" controls></video>
+  </div>
+</div>
+
+<div class="episodes-grid" id="epGrid"></div>
+
+<script>
+var hls = null;
+var episodes = [
+  {id:"56745318",title:"الحلقة 1",cost:""},
+  {id:"30451040",title:"الحلقة 2",cost:""},
+  {id:"42419794",title:"الحلقة 3",cost:"مميز"},
+  {id:"91499030",title:"الحلقة 4",cost:"مميز"},
+  {id:"97210400",title:"الحلقة 5",cost:"مميز"},
+  {id:"79185069",title:"الحلقة 6",cost:"مميز"},
+  {id:"63216599",title:"الحلقة 7",cost:"مميز"},
+  {id:"32190264",title:"الحلقة 8",cost:"مميز"},
+  {id:"55419439",title:"الحلقة 9",cost:"مميز"},
+  {id:"30182766",title:"الحلقة 10",cost:"مميز"},
+  {id:"45533155",title:"الحلقة 11",cost:"مميز"},
+  {id:"78875921",title:"الحلقة 12",cost:"مميز"},
+  {id:"92613142",title:"الحلقة 13",cost:"مميز"},
+  {id:"78325809",title:"الحلقة 14",cost:"مميز"},
+  {id:"33610953",title:"الحلقة 15",cost:"مميز"},
+  {id:"28057901",title:"الحلقة 16",cost:"مميز"},
+  {id:"21650084",title:"الحلقة 17",cost:"مميز"},
+  {id:"55475575",title:"الحلقة 18",cost:"مميز"},
+  {id:"82870950",title:"الحلقة 19",cost:"مميز"},
+  {id:"41483164",title:"الحلقة 20",cost:"مميز"}
+];
+
+var grid = document.getElementById('epGrid');
+var video = document.getElementById('v');
+var vc = document.getElementById('vc');
+var vt = document.getElementById('vt');
+var st = document.getElementById('st');
+var qs = document.getElementById('qs');
+
+episodes.forEach(function(ep, i){
+  var card = document.createElement('div');
+  card.className = 'episode-card';
+  card.innerHTML = '<div class="ep-label">الحلقة</div><div class="ep-number">'+(i+1)+'</div>'+(ep.cost ? '<div class="ep-cost">'+ep.cost+'</div>' : '');
+  card.onclick = function(){ loadEp(i); };
+  card.id = 'ec'+i;
+  grid.appendChild(card);
+});
+
+function loadEp(i){
+  document.querySelectorAll('.episode-card').forEach(function(c){c.className='episode-card'});
+  var c = document.getElementById('ec'+i); if(c) c.className = 'episode-card loading';
+  var id = episodes[i].id;
+  st.textContent = 'جاري التحميل...';
+  vt.textContent = episodes[i].title;
+  qs.innerHTML = '';
+  if(hls){hls.destroy();hls=null}
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+
+  fetch('/api/episode/'+id).then(function(r){
+    if(!r.ok) throw new Error(r.status+' - تأكد من تشغيل السيرفر');
+    return r.json();
+  }).then(function(){
+    vc.classList.add('active');
+    if(Hls.isSupported()){
+      hls = new Hls();
+      hls.loadSource('/api/playlist/'+id);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, function(){
+        if(c) c.className = 'episode-card';
+        st.textContent = '▶ اختر الجودة';
+        var h = '';
+        for(var j=0;j<hls.levels.length;j++){
+          var l = hls.levels[j];
+          h += '<button onclick="setQ('+j+')" id="qb'+j+'">'+(l.name||'Q'+j)+' '+l.width+'x'+l.height+'</button>';
+        }
+        qs.innerHTML = h;
+        setQ(0);
+        video.play().catch(function(){});
+      });
+      hls.on(Hls.Events.LEVEL_SWITCHED, function(e,d){
+        document.querySelectorAll('#qs button').forEach(function(b){b.className=''});
+        var b = document.getElementById('qb'+d.level);
+        if(b){b.className='on'; st.textContent = '▶ '+(hls.levels[d.level]?.name||'')}
+      });
+      hls.on(Hls.Events.ERROR, function(e,d){
+        if(d.fatal){st.textContent='خطأ: '+d.type; if(c)c.className='episode-card'}
+      });
+    } else {
+      video.src = '/api/playlist/'+id;
+      video.play().catch(function(){});
+      if(c) c.className = 'episode-card';
+      st.textContent = '▶ يتم التشغيل';
+    }
+  }).catch(function(e){
+    st.textContent = 'خطأ: '+e.message;
+    if(c) c.className = 'episode-card';
+  });
+}
+
+function setQ(i){ if(hls) hls.currentLevel = i; }
+
+function closePlayer(){
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  vc.classList.remove('active');
+  if(hls){hls.destroy();hls=null}
+  document.querySelectorAll('.episode-card').forEach(function(c){c.className='episode-card'});
+  st.textContent = 'اضغط على أي حلقة للتشغيل';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Re:Zero - الموسم الأول | DTW Anime Dub</title>
+  <meta name="description" content="شاهد جميع حلقات أنمي Re:Zero الموسم الأول مدبلج بالعربية" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-card: #1a1a2e; --bg-card-hover: #242444;
+      --accent-primary: #e040fb; --accent-secondary: #7c4dff; --accent-tertiary: #00e5ff;
+      --text-primary: #f0f0f5; --text-secondary: #a0a0b8; --text-muted: #6a6a80;
+      --border-color: rgba(255, 255, 255, 0.06);
+      --glow-primary: rgba(224, 64, 251, 0.3); --glow-secondary: rgba(124, 77, 255, 0.3);
+      --card-shadow-hover: 0 8px 40px rgba(224, 64, 251, 0.15), 0 4px 20px rgba(0, 0, 0, 0.5);
+      --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Cairo', 'Outfit', sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; }
+    .bg-effects { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bg-orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.15; animation: floatOrb 20s ease-in-out infinite; }
+    .bg-orb:nth-child(1) { width: 500px; height: 500px; background: var(--accent-primary); top: -100px; right: -100px; }
+    .bg-orb:nth-child(2) { width: 400px; height: 400px; background: var(--accent-secondary); bottom: -50px; left: -100px; animation-delay: -7s; }
+    .bg-orb:nth-child(3) { width: 300px; height: 300px; background: var(--accent-tertiary); top: 40%; left: 50%; animation-delay: -14s; }
+    @keyframes floatOrb { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-30px, 40px) scale(0.95); } }
+    .header { position: sticky; top: 0; z-index: 100; background: rgba(10, 10, 15, 0.8); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border-color); padding: 0 24px; }
+    .header-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 70px; }
+    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .logo-icon { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: white; box-shadow: 0 4px 16px var(--glow-primary); }
+    .logo-text { font-size: 24px; font-weight: 800; background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .back-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--border-color); background: rgba(26, 26, 46, 0.4); color: var(--text-secondary); font-size: 14px; text-decoration: none; transition: 0.3s; }
+    .back-btn:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
+    .anime-hero { position: relative; z-index: 1; padding: 40px 24px; display: flex; align-items: center; justify-content: center; gap: 32px; max-width: 1000px; margin: 0 auto; }
+    .anime-poster { width: 180px; min-width: 180px; border-radius: 16px; overflow: hidden; box-shadow: var(--card-shadow-hover); border: 2px solid rgba(224, 64, 251, 0.2); }
+    .anime-poster img { width: 100%; aspect-ratio: 2/3; object-fit: cover; }
+    .anime-details h1 { font-size: 36px; font-weight: 900; margin-bottom: 8px; background: linear-gradient(135deg, #fff, var(--accent-primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .en-title { font-family: 'Outfit'; color: var(--text-muted); margin-bottom: 16px; }
+    .anime-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tag { padding: 6px 14px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+    .tag-season { background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); color: white; }
+    .tag-genre { background: rgba(0, 229, 255, 0.1); color: var(--accent-tertiary); border: 1px solid rgba(0, 229, 255, 0.2); }
+    .anime-desc { color: var(--text-secondary); font-size: 14px; line-height: 1.8; max-width: 600px; }
+    .video-container { display: none; position: relative; z-index: 1; max-width: 1000px; margin: 0 auto 40px; padding: 0 24px; }
+    .video-container.active { display: block; }
+    .video-wrapper { border-radius: 16px; overflow: hidden; background: #000; border: 1px solid rgba(224, 64, 251, 0.2); }
+    .video-wrapper video { width: 100%; aspect-ratio: 16/9; }
+    .episodes-section { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 0 24px 60px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; }
+    .episodes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+    .episode-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 24px 12px; border-radius: 16px; text-align: center; cursor: pointer; transition: 0.4s var(--transition-smooth); }
+    .episode-card:hover { transform: translateY(-5px); border-color: var(--accent-primary); background: var(--bg-card-hover); }
+    .ep-play-icon { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; }
+    .ep-play-icon svg { fill: white; width: 16px; }
+    .ep-number { font-size: 24px; font-weight: 800; color: var(--text-primary); }
+    .ep-download { display: inline-block; margin-top: 8px; padding: 6px 14px; border-radius: 8px; background: rgba(0, 229, 255, 0.1); color: var(--accent-tertiary); font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid rgba(0, 229, 255, 0.2); transition: 0.3s; }
+    .ep-download:hover { background: rgba(0, 229, 255, 0.2); }
+    .footer { text-align: center; padding: 32px; border-top: 1px solid var(--border-color); color: var(--text-muted); }
+    @media (max-width: 768px) { .anime-hero { flex-direction: column; text-align: center; } .episodes-grid { grid-template-columns: repeat(3, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="bg-effects"><div class="bg-orb"></div><div class="bg-orb"></div><div class="bg-orb"></div></div>
+  <header class="header">
+    <div class="header-inner">
+      <a class="logo" href="#"><div class="logo-icon">D</div><div><div class="logo-text">DTW Anime Dub</div></div></a>
+      <a href="go:rz" class="back-btn">العودة للقائمة</a>
+    </div>
+  </header>
+  <section class="anime-hero">
+    <div class="anime-poster"><img src="https://upload.wikimedia.org/wikipedia/en/d/d3/RE_Zero_DVD_1.png" alt="Re:Zero" /></div>
+    <div class="anime-details">
+      <h1>Re:Zero</h1>
+      <div class="en-title">Re:Zero - Starting Life in Another World — Season 1</div>
+      <div class="anime-tags">
+        <span class="tag tag-season">الموسم الأول</span>
+        <span class="tag tag-genre">إيسيكاي</span>
+        <span class="tag tag-genre">دراما</span>
+        <span class="tag tag-genre">خيال</span>
+      </div>
+      <p class="anime-desc">ناتسوكي سوبارو، طالب ثانوية عادي، يُنقل فجأة إلى عالم آخر. في طريقه الضائع، تنقذه فتاة جميلة ذات شعر فضي. ليرد الجميل، يقرر مساعدتها في العثور على شيء تبحث عنه، لكنه يكتشف أن لديه قدرة غامضة: العودة بالزمن بعد الموت. هكذا تبدأ رحلته من الصفر في هذا العالم الجديد.</p>
+    </div>
+  </section>
+  <div class="video-container" id="video-container">
+    <div class="section-header"><div class="ep-number" id="video-title">الحلقة 1</div><button class="back-btn" onclick="closePlayer()">إغلاق X</button></div>
+    <div class="video-wrapper"><video id="video-player" controls preload="metadata"><source id="video-source" src="" type="video/mp4"></video></div>
+  </div>
+  <section class="episodes-section">
+    <div class="section-header"><div class="ep-number">قائمة الحلقات</div></div>
+    <div class="episodes-grid" id="episodes-grid"></div>
+  </section>
+  <footer class="footer"><p>© 2026 DTW Anime Dub — جميع الحقوق محفوظة</p></footer>
+  <script>
+    const TOTAL = 13;
+    const BASE = 'https://pub-b534f19ddae84293ae0e0fb360695fcf.r2.dev/rezero/%D8%B1%D9%8A%20%D8%B2%D9%8A%D8%B1%D9%88%20%D8%A7%D9%84%D8%AD%D9%84%D9%82%D8%A9%20';
+    const grid = document.getElementById('episodes-grid');
+    const vc = document.getElementById('video-container');
+    const vp = document.getElementById('video-player');
+    const vs = document.getElementById('video-source');
+    const vt = document.getElementById('video-title');
+    for (let i = 1; i <= TOTAL; i++) {
+      const c = document.createElement('div'); c.className = 'episode-card';
+      const u = BASE + i + '%20%D9%85%D8%AF%D8%A8%D9%84%D8%AC%D8%A9.mp4';
+      c.innerHTML = `<div class="ep-play-icon"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"></polygon></svg></div><div class="ep-number">${i}</div><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">الحلقة</div><a class="ep-download" href="${u}" download>تحميل</a>`;
+      c.onclick = (e) => { if (e.target.tagName === 'A') return; vs.src = u; vp.load(); vp.play(); vt.textContent = `الحلقة ${i}`; vc.classList.add('active'); vc.scrollIntoView({ behavior: 'smooth' }); };
+      grid.appendChild(c);
+    }
+    function closePlayer() { vp.pause(); vc.classList.remove('active'); }
+  </script>
+</body>
+</html>

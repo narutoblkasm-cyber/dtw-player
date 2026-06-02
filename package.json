@@ -1,0 +1,19 @@
+{
+  "name": "dtw",
+  "version": "1.0.0",
+  "main": "dtw.js",
+  "scripts": {
+    "start": "node dtw.js",
+    "play": "node dtw.js 56745318 play",
+    "list": "node dtw.js 56745318 list"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "crypto-js": "^4.2.0",
+    "express": "^5.2.1"
+  }
+}
